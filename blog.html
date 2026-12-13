@@ -354,6 +354,24 @@
       return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
     }
 
+    function getPostImage(post) {
+      const text = `${post.title || ''} ${post.category || ''}`.toLowerCase();
+
+      if (text.includes('most important documents') && text.includes('visa application')) {
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVmn0EIkZVXZx2Iz-HKOkeJZsjGECdeNzDK32256DDxA&s=10';
+      }
+      if (/(visa|passport|entry|immigration)/.test(text)) return 'asset/visa.jpg';
+      if (/(relocation|permanent resid|sponsor|skilled worker|migration)/.test(text)) return 'asset/canda.webp';
+      if (/(study|student|education|school|admission)/.test(text)) return 'asset/study-abroad.png';
+      if (/(road|budget|transport|g|togo|benin)/.test(text)) return 'asset/transport.png';
+      if (/(beach|zanzibar|island|vacation|holiday)/.test(text)) return 'asset/zanzibar.jpg';
+      if (/(dubai|uae|qatar|doha|luxury)/.test(text)) return 'asset/dubai.jfif';
+      if (/(travel|country|destination|dual|trip|tour)/.test(text)) return 'asset/world.jfif';
+      if (/(tourism|destination|vacation)/.test(text)) return 'asset/tourism.webp';
+
+      return 'asset/blog.jfif';
+    }
+
     function buildModalBody(sections) {
       return (sections || []).map(s => {
         if (s.type === 'heading') return `<h3>${esc(s.content)}</h3>`;
@@ -457,11 +475,12 @@
     // Live listener — updates instantly when posts change
     const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
     onSnapshot(q, snap => {
-      const posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderPosts(posts);
+      renderPosts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     }, err => {
       console.error('Blog load error:', err);
       document.getElementById('blog-loading').style.display = 'none';
+      document.querySelector('#blog-empty h3').textContent = 'Unable to load posts';
+      document.querySelector('#blog-empty p').textContent = 'Please refresh the page or try again later.';
       document.getElementById('blog-empty').style.display = 'block';
     });
 

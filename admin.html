@@ -1211,7 +1211,7 @@
 
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, getDocs, setDoc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
         import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
         // ── Firebase config (hardcoded) ──────────────────────────────────────
@@ -1229,6 +1229,208 @@
         const $ = id => document.getElementById(id);
         const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         let db, storage, posts = [], editId = null, unsub = null, confirmCb = null;
+        const INITIAL_BLOG_POSTS_VERSION = 2;
+        const INITIAL_BLOG_POSTS = [
+            {
+                id: 'visa-free-countries-nigeria',
+                title: 'VISA-FREE COUNTRIES FOR NIGERIA PASSPORT HOLDERS',
+                category: 'Visa Guide',
+                readtime: '6 min read',
+                excerpt: 'Nigerian passport holders can stay up to 90 days. Most travelers go by road. Very affordable, best for first-time travelers.',
+                image: 'asset/visa.jpg',
+                featured: true,
+                date: '2026-12-13',
+                sections: [
+                    { type: 'heading', content: '1. BENIN REPUBLIC(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days. Most travelers go by road.' },
+                    { type: 'paragraph', content: 'Very affordable, best for first-time travelers' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: PICTURE STOP AT GRAFFITI WALLS, AMAZON STATUE' },
+                    { type: 'heading', content: '2. TOGO(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 7–30 days (visa-free/entry permit). Mostly accessed by road via Benin.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: INDEPENDENCE SQUARE' },
+                    { type: 'heading', content: '3. GHANA(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is by road or flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: CAPE COAST CASTLE,OSU CASTLE' },
+                    { type: 'heading', content: '4. SENEGAL(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is mainly by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: GORÉE ISLAND' },
+                    { type: 'heading', content: '5. GAMBIA(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is mostly by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: KOLOLI BEACH' },
+                    { type: 'heading', content: '6. SIERRA LEONE(WEST AFRICAN)' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: TOKEH BEACH' },
+                    { type: 'heading', content: '7. LIBERIA' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is by flight or road (long distance).' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: ROBERTSPORT' },
+                    { type: 'heading', content: '8. GUINEA' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can stay up to 90 days (visa-free). Travel is by flight or road.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Fouta Djallon' },
+                    { type: 'heading', content: '9. CÔTE D’IVOIRE' },
+                    { type: 'paragraph', content: 'Nigerian passport holders can enter visa-free (up to 90 days under ECOWAS rules). Travel is mainly by road or a short flight from Lagos.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Basilica of Our Lady of Peace' },
+                    { type: 'heading', content: '10. KENYA' },
+                    { type: 'paragraph', content: 'Nigeria passport holders can enter visa-free. However, travellers are advised to obtain an electronic travel authorization for smoother entry. (Visitors can stay up to 90 days). Travel is by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Maasai Mara National Reserve' },
+                    { type: 'heading', content: '11. RWANDA' },
+                    { type: 'paragraph', content: 'Nigeria passport holders can enter visa-free (visitors can stay up to 30 days). Travel is by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Volcanoes National Park' },
+                    { type: 'heading', content: '12. CAPE VERDE' },
+                    { type: 'paragraph', content: 'Nigeria passport holders can enter visa-free (visitors can stay up to 30 days). Travel is by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Sal Island' },
+                    { type: 'heading', content: '13. GUINEA BISSAU' },
+                    { type: 'paragraph', content: 'Nigeria passport holders can enter visa-free, or get a visa on arrival (visitors can stay up to 90 days). Travel is by flight.' },
+                    { type: 'paragraph', content: 'TOP ATTRACTION: Bijagos Archipelago' }
+                ]
+            },
+            {
+                id: 'dual-trip-combinations',
+                title: 'BEST COUNTRIES TO COMBINE FOR DUAL TRIP',
+                category: 'Trip Ideas',
+                readtime: '8 min read',
+                excerpt: 'This combo offers a perfect blend of nature, wildlife, and modern African tourism.',
+                image: 'asset/world.jfif',
+                featured: false,
+                date: '2026-12-12',
+                sections: [
+                    { type: 'heading', content: '1. Low budget' },
+                    { type: 'paragraph', content: 'RWANDA + KENYA, Benin & Togo, Uganda + Rwanda' },
+                    { type: 'paragraph', content: 'This combo offers a perfect blend of nature, wildlife, and modern African tourism.' },
+                    { type: 'heading', content: 'RWANDA + KENYA' },
+                    { type: 'paragraph', content: 'Rwanda is known as the “Land of a Thousand Hills”, famous for its clean environment and attractions like Volcanoes National Park, where tourists can experience gorilla trekking. Kigali, the capital, is one of the cleanest cities in Africa.' },
+                    { type: 'paragraph', content: 'Kenya is globally recognized for its wildlife safaris and national parks, such as Maasai Mara. Tourists can see the “Big Five” animals and enjoy beautiful landscapes, beaches in Mombasa, and rich cultural experiences.' },
+                    { type: 'heading', content: 'BENIN & TOGO' },
+                    { type: 'paragraph', content: 'THIS COMBO IS A SHORT WEST AFRICAN GATEWAY THAT COMBINES CULTURAL HERITAGE, Voodoo Traditions, AND COASTAL TOURISM' },
+                    { type: 'paragraph', content: 'Benin Republic is known for its rich Voodoo (Vodun) culture and historical heritage, especially in Ouidah, which is famous for its role in the history of the slave trade. It is a popular short-trip destination from Nigeria due to its close border and easy road access. Ouidah is home to the famous Temple of Pythons, where pythons are considered sacred and part of traditional worship.' },
+                    { type: 'paragraph', content: 'Togo is known as the “hidden gem of West Africa,” famous for its calm beaches, vibrant traditional culture, and strong Voodoo heritage. The capital city, Lomé, is a lively coastal city with a mix of modern life and cultural markets. One of its most unique attractions is the Akodessawa Fetish Market, one of the largest voodoo markets in the world, where traditional spiritual items are openly sold.' },
+                    { type: 'heading', content: 'UGANDA & RWANDA' },
+                    { type: 'paragraph', content: 'THIS COMBO IS AN EAST AFRICAN SAFARI EXPERIENCE OFFERING NATURE, WILDLIFE, AND ECO-TOURISM AS ITS BEST' },
+                    { type: 'paragraph', content: 'Uganda is known as the “Pearl of Africa,” famous for its stunning natural beauty, green landscapes, lakes, and rich wildlife. It is one of the best destinations in East Africa for eco-tourism and adventure travel. Uganda is especially popular for gorilla trekking and safari experiences in its national parks. The capital city, Kampala, is lively and full of culture, music, and local markets.' },
+                    { type: 'paragraph', content: 'Rwanda is known as the “Land of a Thousand Hills”, famous for its clean environment and attractions like Volcanoes National Park, where tourists can experience gorilla trekking. Kigali, the capital, is one of the cleanest cities in Africa.' },
+                    { type: 'heading', content: '2. High Budget' },
+                    { type: 'paragraph', content: 'PARIS + ITALY, Singapore + China, UAE + Qatar,' },
+                    { type: 'paragraph', content: 'This is a classic European combo focused on culture, romance, and history.' },
+                    { type: 'paragraph', content: 'Paris, the capital of France, is known as the “City of Love”. It features iconic attractions like the Eiffel Tower, the Louvre Museum, and luxury shopping. It is perfect for romance and sightseeing.' },
+                    { type: 'paragraph', content: 'Italy is famous for its historic cities, art, and cuisine. Tourists visit Rome (Colosseum), Venice (canals), and Milan (fashion hub). Italy offers a rich cultural and historical experience.' },
+                    { type: 'paragraph', content: 'This combo is best for honeymoon, luxury travel, and cultural exploration. Both counts can be visited with a Schengen visa, making travel easier.' },
+                    { type: 'heading', content: 'SINGAPORE&CHINA' },
+                    { type: 'paragraph', content: 'THIS COMBO offers a dynamic journey through advanced cities, shopping hubs, and iconic cultural sites.' },
+                    { type: 'paragraph', content: 'Singapore is known as the “Lion City,” famous for its cleanliness, safety, and modern city lifestyle. It is a global hub for business, tourism, and luxury experiences with world-class infrastructure. The city is very organized and popular for shopping, sightseeing, and futuristic attractions.' },
+                    { type: 'paragraph', content: 'China is one of the world’s oldest civilizations and a global superpower known for its rich history, culture, technology, and large cities. It offers a mix of ancient traditions and modern development, making it a top destination for tourism and business.' },
+                    { type: 'heading', content: 'UAE & QATAR' },
+                    { type: 'paragraph', content: 'This combo delivers a premium travel experience featuring luxury lifestyle, desert adventures, and futuristic city skylines.' },
+                    { type: 'paragraph', content: 'UAE is known for luxury tourism, modern skyscrapers, desert adventures, and high-end shopping. Cities like Dubai and Abu Dhabi attract millions of tourists every year for both leisure and business travel.' },
+                    { type: 'paragraph', content: 'Qatar is a wealthy Middle Eastern country known for its modern architecture, cultural heritage, and rapid development. It blends traditional Arab culture with futuristic city design, especially in Doha. It is also a major hub for international flights and events.' },
+                    { type: 'heading', content: '3. Mid-range budget' },
+                    { type: 'paragraph', content: 'QATAR + KENYA, Zanzibar +South Africa, Egypt + Jordan' },
+                    { type: 'paragraph', content: 'This combo combines modern luxury with natural adventure.' },
+                    { type: 'paragraph', content: 'Qatar is a fast-growing luxury destination known for its modern architecture, shopping malls, desert safaris, and attractions in Doha. It offers a premium travel experiece.' },
+                    { type: 'paragraph', content: 'Kenya adds the adventure aspect with its wildlife safaris, beaches, and cultural tourism.' },
+                    { type: 'heading', content: 'ZANZIBAR & SOUTH AFRICA' },
+                    { type: 'paragraph', content: 'This combo delivers a premium travel experience featuring luxury lifestyle, desert adventures, and futuristic city skylines.' },
+                    { type: 'paragraph', content: 'Zanzibar is a famous island destination in Tanzania known for its white sand beaches, turquoise waters, and rich Swahili culture. It is one of the most popular beach tourism spots in East Africa, combining relaxation with history and culture.' },
+                    { type: 'paragraph', content: 'South Africa is known as the “Rainbow Nation” because of its cultural diversity, wildlife, and modern cities. It is one of Africa’s top tourism destinations with a mix of nature, safari, beaches, and city life.' },
+                    { type: 'heading', content: 'EGYPT & JORDAN' },
+                    { type: 'paragraph', content: 'This combo offers travelers a deep dive into archaeology, religious history, and breathtaking desert landscapes.' },
+                    { type: 'paragraph', content: 'Egypt is one of the world’s oldest civilizations, famous for its pyramids, ancient temples, and rich history along the Nile River. It is a top destination for cultural and historical tourism.' },
+                    { type: 'paragraph', content: 'Jordan is known for its ancient history, desert landscapes, and biblical sites. It is a peaceful country in the Middle East with strong cultural and historical significance.' }
+                ]
+            },
+            {
+                id: 'build-nigerian-travel-history',
+                title: 'BUILDING TRAVEL HISTORY FOR NIGERIAN PASSPORT HOLDERS',
+                category: 'Travel Advice',
+                readtime: '5 min read',
+                excerpt: 'Travel history refers to the documented record of an individual’s previous international travels, including visas obtained, countries visited, and compliance with immigration regulations such as entry and exit requirements.',
+                image: 'asset/study-abroad.png',
+                featured: false,
+                date: '2026-12-11',
+                sections: [
+                    { type: 'heading', content: 'TOURISM AND VACATION DEPARTMENT' },
+                    { type: 'heading', content: 'BUILDING TRAVEL HISTORY FOR NIGERIAN PASSPORT HOLDERS' },
+                    { type: 'paragraph', content: 'Travel history refers to the documented record of an individual’s previous international travels, including visas obtained, countries visited, and compliance with immigration regulations such as entry and exit requirements.' },
+                    { type: 'paragraph', content: 'For Nigerian passport holders, travel history plays a crucial role in determining eligibility for visas to countries with strict immigration policies such as the United Kingdom, the United States, and countries within the Schengen Area. Immigration authorities use travel history to assess the credibility of applicants, their likelihood of returning to their home country, and their adherence to previous visa conditions.' },
+                    { type: 'paragraph', content: 'To build a strong travel history, a structured and progressive travel approach is recommended:' },
+                    { type: 'heading', content: 'Initial Stage – Visa-Free and Low Barrier Destinations' },
+                    { type: 'paragraph', content: 'Travelers are advised to begin with easily accessible countries such as' },
+                    { type: 'bullets', items: ['Ghana', 'Kenya,', 'Rwanda.'] },
+                    { type: 'paragraph', content: 'These destinations either offer visa-free entry or simplified visa processes for Nigerian citizens. Visiting these countries helps establish initial travel records and demonstrates compliance with immigration rules.' },
+                    { type: 'heading', content: '2. INTERMEDIATE STAGE' },
+                    { type: 'paragraph', content: 'Moderate Visa DestinationsAfter establishing a basic travel record, travelers should progress to countries with moderate visa requirements such as the' },
+                    { type: 'bullets', items: ['United Arab Emirates,', 'Turkey', 'South Africa.'] },
+                    { type: 'paragraph', content: 'These countries require formal visa applications and provide an opportunity for applicants to demonstrate financial capability, purpose of travel, and ties to their home country.' },
+                    { type: 'heading', content: '3. ADVANCED STAGE' },
+                    { type: 'paragraph', content: 'High Requirement DestinationsWith a strong travel background, travelers can then apply to countries with stricter visa policies such as' },
+                    { type: 'bullets', items: ['France', 'Netherlands', 'United Kingdom.'] },
+                    { type: 'paragraph', content: 'Successful visa approvals at this stage significantly enhance the strength of a passport and increase the likelihood of obtaining visas to other developed countries.' },
+                    { type: 'paragraph', content: 'Maintaining a positive travel record is essential throughout all stages. Travelers must avoid visa overstays, ensure compliance with immigration laws, and provide accurate documentation during applications. Consistency in travel, proper documentation, and lawful conduct contribute significantly to building a credible travel profile.' },
+                    { type: 'paragraph', content: 'In conclusion, a well-developed travel history increases visa approval rates and positions Nigerian travelers as low-risk applicants in the global travel system. A gradual and strategic approach to international travel is therefore strongly recommended.' }
+                ]
+            },
+            {
+                id: 'affordable-road-countries',
+                title: 'BEST THREE AFFORDABLE COUNTRIES FOR BUDGET TRAVELERS BY ROAD',
+                category: 'Budget Travel',
+                readtime: '4 min read',
+                excerpt: 'Ghana is affordable mainly because Nigerians do not need a visa, which removes visa fees and long processing costs.',
+                image: 'asset/transport.png',
+                featured: false,
+                date: '2026-12-10',
+                sections: [
+                    { type: 'heading', content: 'BEST THREE AFFORDABLE COUNTRIES FOR BUDGET TRAVELERS BY ROAD' },
+                    { type: 'heading', content: '1. GHANA:' },
+                    { type: 'paragraph', content: 'Ghana is affordable mainly because Nigerians do not need a visa, which removes visa fees and long processing costs. Flights are short, transport within cities is cheap, and local food such as rice dishes, soups, and street snacks is widely available at low prices. Budget hotels and serviced apartments are easy to find in Accra and Cape Coast.' },
+                    { type: 'paragraph', content: 'DURATION BY ROAD:8-12HOURS' },
+                    { type: 'paragraph', content: 'BEST SEASON TO EXPLORE: NOVEMBER-MARCH (DRY SEASON)' },
+                    { type: 'heading', content: '2. BENIN REPUBLIC:' },
+                    { type: 'paragraph', content: 'Benin Republic is considered affordable mainly because of its close distance to Nigeria and low cost of living. Road travel reduces flight expenses, border processes are straightforward, and accommodation prices remain lower than in many African tourist destinations. Local meals, taxis, and market shopping are inexpensive, especially in cities like Cotonou.' },
+                    { type: 'paragraph', content: 'DURATION BY ROAD:3-4 HOURS' },
+                    { type: 'paragraph', content: 'BEST SEASON TO EXPLORE: NOVEMBER TO FEBRUARY (DRY SEASON)' },
+                    { type: 'heading', content: '3. TOGO:' },
+                    { type: 'paragraph', content: 'Togo remains affordable due to its compact size and low daily expenses. Accommodation in Lomé is reasonably priced, public transport is cheap, and local food options are widely available at low cost. Many attractions, such as beaches and markets, require little to no entry fees. Costs remain controlled because travel distances are short and tourism services cater strongly to regional visitors.' },
+                    { type: 'paragraph', content: 'DURATION BY ROAD: 4-6 HOURS' },
+                    { type: 'paragraph', content: 'BEST SEASON TO EXPLORE: NOVEMBER TO FEBRUARY (DRY SEASON)' },
+                    { type: 'paragraph', content: 'BONUS: Most Travelers pair all three countries together and can be explored on a 5-7 days trip itinerary.' }
+                ]
+            },
+            {
+                id: 'family-relocation-routes',
+                title: 'BEST RELOCATION ROUTE FOR FAMILY',
+                category: 'Relocation',
+                readtime: '6 min read',
+                excerpt: 'Relocating with your family is one of the biggest decisions you can make, and choosing the right relocation pathway is essential for long-term stability, career growth, quality education, and a better standard of living.',
+                image: 'asset/canda.webp',
+                featured: false,
+                date: '2026-12-09',
+                sections: [
+                    { type: 'heading', content: 'BEST RELOCATION ROUTE FOR FAMILY' },
+                    { type: 'paragraph', content: 'Relocating with your family is one of the biggest decisions you can make, and choosing the right relocation pathway is essential for long-term stability, career growth, quality education, and a better standard of living. At [Your Travel Agency Name], we help families identify the safest, fastest, and most suitable relocation routes based on their goals, qualifications, and financial plans.' },
+                    { type: 'heading', content: 'Best Relocation Routes for Families' },
+                    { type: 'heading', content: '1. STUDY ROUTE' },
+                    { type: 'paragraph', content: 'The study route remains one of the most reliable pathways for family relocation. A parent or spouse can apply for admission into a recognized institution abroad while eligible dependents may accompany them depending on the country’s immigration policy. This route offers opportunities for quality education, part-time work, and potential long-term residency options.' },
+                    { type: 'paragraph', content: 'Popular destinations:' },
+                    { type: 'bullets', items: ['Canada', 'Europe', 'Australia'] },
+                    { type: 'heading', content: '2. SKILLED WORKER ROUTE' },
+                    { type: 'paragraph', content: 'Families with professional qualifications and work experience can relocate through skilled worker programs. Many countries actively seek healthcare professionals, IT specialists, engineers, teachers, and other skilled workers to fill labour shortages. Successful applicants may receive work permits with pathways to permanent residency for the entire family.' },
+                    { type: 'paragraph', content: 'Benefits include:' },
+                    { type: 'bullets', items: ['Stable employment opportunities', 'Access to healthcare and education', 'Long-term settlement options', 'Family sponsorship opportunities'] },
+                    { type: 'heading', content: '3. PERMANENT RESIDENCY PROGRAMS' },
+                    { type: 'paragraph', content: 'Some countries offer direct permanent residency pathways for qualified families through point-based immigration systems. Factors such as age, education, language proficiency, work experience, and financial capacity are usually considered.' },
+                    { type: 'paragraph', content: 'This route is ideal for families seeking long-term stability and citizenship opportunities.' },
+                    { type: 'heading', content: '4. BUSINESS AND INVESTMENT MIGRATION' },
+                    { type: 'paragraph', content: 'Entrepreneurs and investors may qualify for relocation through business establishment or investment programs. Families can benefit from residency rights while expanding their businesses internationally.' },
+                    { type: 'heading', content: '5. FAMILY SPONSORSHIP ROUTE' },
+                    { type: 'paragraph', content: 'If you already have close family members legally residing abroad, they may be able to sponsor you and your immediate family members under approved immigration categories.' },
+                    { type: 'heading', content: 'WHY FAMILIES CHOOSE TO RELOCATE' },
+                    { type: 'bullets', items: ['Better educational opportunities for children', 'Improved healthcare systems', 'Career advancement and higher income potential', 'Safer and more stable environments', 'Access to global opportunities and citizenship pathways'] },
+                    { type: 'heading', content: 'HOW WE HELP' },
+                    { type: 'paragraph', content: 'At Reo Travels and Tours, we provide professional guidance throughout your relocation journey, including:' },
+                    { type: 'bullets', items: ['School admission processing', 'Visa application support', 'Travel documentation assistance', 'Interview preparation', 'Accommodation guidance', 'Post-arrival support'] },
+                    { type: 'paragraph', content: 'Our goal is to make your family’s relocation process smooth, transparent, and stress-free.' },
+                    { type: 'paragraph', content: 'Start your relocation journey today and let us help you build a brighter future for your family.' }
+                ]
+            }
+        ];
 
         function toast(m, t = 'ok') { const el = $('toast'); el.textContent = (t === 'ok' ? '✅ ' : '❌ ') + m; el.className = `toast ${t} show`; setTimeout(() => el.classList.remove('show'), 3200) }
         function confirm(ti, msg, cb) { $('c-title').textContent = ti; $('c-msg').textContent = msg; $('cov').classList.add('open'); confirmCb = cb }
@@ -1236,6 +1438,53 @@
         $('c-yes').onclick = () => { $('cov').classList.remove('open'); if (confirmCb) confirmCb(); confirmCb = null };
         function fmtDate(ts) { if (!ts) return ''; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) }
         function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }
+
+        async function seedInitialBlogPosts() {
+            const snapshot = await getDocs(collection(db, 'posts'));
+            const existingPostsById = new Map(snapshot.docs.map(post => [
+                post.id,
+                { id: post.id, data: post.data() }
+            ]));
+            const existingPostsByTitle = new Map(snapshot.docs.map(post => [
+                String(post.data().title || '').trim().toLowerCase(),
+                { id: post.id, data: post.data() }
+            ]));
+            let hasFeaturedPost = snapshot.docs.some(post => post.data().featured);
+
+            for (const post of INITIAL_BLOG_POSTS) {
+                const normalizedTitle = post.title.trim().toLowerCase();
+                const { id, ...data } = post;
+                const existing = existingPostsById.get(id) || existingPostsByTitle.get(normalizedTitle);
+                if (existing) {
+                    if (existing.data.seedVersion !== INITIAL_BLOG_POSTS_VERSION) {
+                        const existingData = existing.data;
+                        await updateDoc(doc(db, 'posts', existing.id), {
+                            ...data,
+                            featured: !!existingData.featured,
+                            createdAt: existingData.createdAt || serverTimestamp(),
+                            updatedAt: serverTimestamp(),
+                            seedVersion: INITIAL_BLOG_POSTS_VERSION
+                        });
+                    }
+                    continue;
+                }
+
+                await setDoc(doc(db, 'posts', id), {
+                    ...data,
+                    featured: data.featured && !hasFeaturedPost,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp(),
+                    seedVersion: INITIAL_BLOG_POSTS_VERSION
+                });
+                const newPost = {
+                    id,
+                    data: { ...data, featured: data.featured && !hasFeaturedPost }
+                };
+                existingPostsById.set(id, newPost);
+                existingPostsByTitle.set(normalizedTitle, newPost);
+                if (data.featured && !hasFeaturedPost) hasFeaturedPost = true;
+            }
+        }
 
         // ── PUBLISH PROGRESS ────────────────────────────────────────────────
         function showPublishProgress() {
@@ -1285,6 +1534,10 @@
         function bootDash() {
             $('dashboard').classList.add('on');
             startListen(); setTodayDate();
+            seedInitialBlogPosts().catch(e => {
+                console.error('Initial blog post publishing failed:', e);
+                toast('Could not publish the prepared blog posts: ' + (e.message || 'Unknown error'), 'err');
+            });
         }
         function startListen() {
             if (unsub) unsub();
