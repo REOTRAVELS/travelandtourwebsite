@@ -1,7 +1,7 @@
 (function () {
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
 
-  const ACADEMY_URL = "https://reotravelacademy.vercel.app/";
+  const ACADEMY_URL = "https://academy.reotravelsandtours.org/";
 
   const NAV_LINKS = [
     { href: "../index.html", label: "Home" },
