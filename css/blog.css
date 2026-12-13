@@ -17,7 +17,7 @@
   transition: all 0.4s;
 }
 .blog-featured:hover {
-  border-color: rgba(229, 57, 53, 0.35);
+  border-color: rgba(255, 193, 7, 0.35);
   box-shadow: var(--shadow-gold);
 }
 @media (max-width: 768px) {

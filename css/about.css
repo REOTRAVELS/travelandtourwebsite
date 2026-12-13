@@ -170,7 +170,7 @@
   border-radius: 50%;
   background: var(--gold);
   border: 3px solid var(--navy-mid);
-  box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.3);
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3);
   margin: auto;
   flex-shrink: 0;
   grid-column: 2;

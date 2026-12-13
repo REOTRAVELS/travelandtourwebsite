@@ -55,7 +55,7 @@
 }
 .form-input:focus {
   border-color: var(--gold);
-  background: rgba(229, 57, 53, 0.05);
+  background: rgba(255, 193, 7, 0.05);
 }
 .form-input::placeholder {
   color: rgba(255, 255, 255, 0.3);
