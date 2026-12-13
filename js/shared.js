@@ -266,8 +266,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const btn = contactForm.querySelector(".btn-submit");
       const success = document.getElementById("form-success");
       const error = document.getElementById("form-error");
+      let failureMessage =
+        "❌ Oops! Something went wrong. Please try WhatsApp or email us directly.";
       btn.textContent = "Sending…";
       btn.disabled = true;
+      if (success) success.classList.remove("show");
       if (error) error.classList.remove("show");
 
       const APPS_SCRIPT_URL =
@@ -276,21 +279,30 @@ document.addEventListener("DOMContentLoaded", () => {
       payload._token = FORM_TOKEN;
 
       try {
-        await fetch(APPS_SCRIPT_URL, {
+        const response = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify(payload),
-          mode: "no-cors",
         });
+        const result = await response.json();
+        if (result.status === "blocked" && typeof result.message === "string") {
+          failureMessage = `❌ ${result.message}`;
+        }
+        if (!response.ok || result.status !== "success") {
+          throw new Error(
+            typeof result.message === "string"
+              ? result.message
+              : `Request failed with status ${response.status}.`,
+          );
+        }
         success.classList.add("show");
         contactForm.reset();
         startedField.value = ""; // next message starts a fresh timer
       } catch (err) {
-        if (error) error.classList.add("show");
-        else {
-          success.classList.add("show");
-          contactForm.reset();
-          startedField.value = "";
+        console.error("Contact form submission failed:", err);
+        if (error) {
+          error.textContent = failureMessage;
+          error.classList.add("show");
         }
       } finally {
         btn.textContent = "Send Message →";
